@@ -33,9 +33,28 @@
   .warn { background: #faebd7; border: 1px solid #f0c98f; color: #7a4a00; }
   .info { background: #eef2f7; border: 1px solid #cfd8e3; color: #2c3e50; }
   .note { text-align: center; color: #888; font-size: 13px; margin-top: 24px; }
+  /* ❄ 겨울 테마 */
+  body {
+    background: linear-gradient(180deg, #0f2742 0%, #2a5783 55%, #a9c9e2 100%) fixed;
+    min-height: 100vh;
+  }
+  h1 { color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.25); }
+  .sub { color: #d6e6f5; }
+  .note { color: #c9dcee; }
+  .card {
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(255,255,255,.6);
+    box-shadow: 0 10px 40px rgba(10,30,60,.35);
+    backdrop-filter: blur(6px);
+  }
+  button { background: #1d4a7a; }
+  input:focus { outline: 2px solid #1d4a7a; }
+  #snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; }
 </style>
 </head>
 <body>
+ <canvas id="snow"></canvas>
 <div class="wrap">
   <h1>아드레날린 26-2<br>겨울 정기공연 예매 확인</h1>
   <p class="sub">이름과 전화번호를 입력해 입금 상태를 확인하세요</p>
@@ -111,6 +130,43 @@
       btn.textContent = '조회하기';
     }
   });
+</script>
+ <script>
+(function () {
+  const c = document.getElementById('snow');
+  const ctx = c.getContext('2d');
+  let w, h;
+  const flakes = [];
+  function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
+  resize();
+  addEventListener('resize', resize);
+
+  const N = innerWidth < 600 ? 60 : 120;
+  for (let i = 0; i < N; i++) {
+    flakes.push({
+      x: Math.random() * w, y: Math.random() * h,
+      r: Math.random() * 2.5 + 1,
+      s: Math.random() * 0.8 + 0.4,
+      d: Math.random() * Math.PI * 2
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (const f of flakes) {
+      f.d += 0.01;
+      f.y += f.s;
+      f.x += Math.sin(f.d) * 0.4;
+      if (f.y > h) { f.y = -5; f.x = Math.random() * w; }
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
 </script>
 </body>
 </html>
